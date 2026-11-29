@@ -809,9 +809,17 @@ dat_analysis %>%
   kable_classic(full_width = FALSE)
 ```
 
-
 ::: {.callout-note collapse="true" title="Click to show hint"}
 1.  Use `report_participants()` for the sample. For the results, either extract and format each value in a code chunk and use it in-line, or use `report_statistics()` in-line. Remember that `report()`'s Cohen's *d* is approximated; `repeated_measures_d()` calculates it from the data.
 2.  Change the `filter()` call so that it only uses the attention check columns, e.g., `filter(if_all(attention_check1:attention_check3, ~ .x == "passed"))`.
 3.  Use `group_by(gender)` and `report_table()`, then `select()`, `round_half_up()`, `kable()`, and `kable_classic()`.
 :::
+
+# in class discussion
+
+- allways include effect sizes in report
+- \`r... back-tick is called parmetized reports in quarto when used in my text
+- format_p() function useful
+- report() fuction for whole automated reports can be usefull but is encouraged to not rely on it. --\> more as a staring point, if necessary and edit it heavily
+- check_model(model) recommendet for a quick assumption check
+- importand point --\> reporting R packages which were used (some packages have information on web page on how to cite it)

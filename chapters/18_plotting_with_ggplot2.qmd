@@ -1616,3 +1616,12 @@ ggsave(plot = plot_combined,
 - Combine the plots with `/`, and set their relative heights with `plot_layout(heights = c(1, 2))`.
 - Use the `#| fig-width:` and `#| fig-height:` chunk options for the plot below the chunk, and the `width` and `height` arguments of `ggsave()` for the saved files.
 :::
+
+# Plot - Assignment
+- if we use simulated data use set.seed
+- We should write e few lines about the plot (1-2 paragraphs about ideas and vision behind the plots) in the script were we code the plot.
+- we should look through to chapter 17-19 to get inspired or salonis. because last year all the good plots were kind of the same. we should think outside the box. (too much bar charts, histograms,...)
+- boxplots are better but still not the right choice for the good plot
+- violin plots are better, but still...
+- Deadline: tbd
+- arguments why the plot is good or bad inside the paragraphs
