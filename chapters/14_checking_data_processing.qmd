@@ -31,19 +31,21 @@ library(dplyr) # for %>%, filter(), mutate(), count(), add_count(), n_distinct()
 library(tidyr) # for pivot_wider()
 library(tibble) # for tibble()
 library(ggplot2) # for plotting
+#install.packages("assertr")
 library(assertr) # for verify(), assert(), and predicates such as within_bounds()
+
 ```
 
 ## Why check?
 
 Imagine you've written the processing code for your thesis and it runs without errors. How confident are you that every participant's score is correct? It's tempting to treat "it runs" as "it works", but R only stops when it is asked to do something impossible, e.g., to use a column that doesn't exist. It does not stop when it is asked to do something that is possible but wrong, and most processing errors are of this kind:
 
--   A join repeats rows because a participant's ID appears twice in one of the data frames (see the [Binding and joining](13_binding_and_joining.qmd) chapter).
--   `as.numeric()` turns a response that isn't a number into `NA`, with a warning that is easy to miss, and that doesn't appear in the rendered .html file at all if the chunk (or, as in this book, the whole document) has `warning: false`.
--   `filter(gender != "female")` drops not only the women but also everyone whose gender is `NA`, because `NA != "female"` is `NA`, not `TRUE` (see the [Data types](10_data_types.qmd) chapter).
--   A participant who did the task twice has twice as many trials, so their mean is based on both attempts.
--   An item is reverse scored twice, and so is not reversed at all (see the [Data transformation II](07_data_transformation_2.qmd) chapter).
--   Code written by you, a colleague, or an LLM does something subtly different from what was intended.
+- A join repeats rows because a participant's ID appears twice in one of the data frames (see the [Binding and joining](13_binding_and_joining.qmd) chapter).
+- `as.numeric()` turns a response that isn't a number into `NA`, with a warning that is easy to miss, and that doesn't appear in the rendered .html file at all if the chunk (or, as in this book, the whole document) has `warning: false`.
+- `filter(gender != "female")` drops not only the women but also everyone whose gender is `NA`, because `NA != "female"` is `NA`, not `TRUE` (see the [Data types](10_data_types.qmd) chapter).
+- A participant who did the task twice has twice as many trials, so their mean is based on both attempts.
+- An item is reverse scored twice, and so is not reversed at all (see the [Data transformation II](07_data_transformation_2.qmd) chapter).
+- Code written by you, a colleague, or an LLM does something subtly different from what was intended.
 
 The idea behind all the checks in this chapter is simple: **decide what you expect to find before you look, then write code that tells you if you were wrong.** Your expectations come from the design of your study: how many participants you recruited, how many trials each task had, what the response options of each scale were, and which variables should be related to each other. Many of them are already written down in your preregistration, your materials, or your ethics application.
 
@@ -51,8 +53,8 @@ The idea behind all the checks in this chapter is simple: **decide what you expe
 
 This chapter uses two of the raw data files from earlier chapters. Both come from the same study, in which participants completed an Affect Misattribution Procedure (AMP) and a short self-report scale, as described in the [Reshaping and pivots](12_reshaping_and_pivots.qmd) chapter.
 
--   'data_amp_raw.csv': trial-level data from the AMP. After some practice trials, each participant should complete 72 test trials: 36 trials with positive primes and 36 with negative primes. On each trial, 'correct' is 1 if the participant evaluated the Chinese character as pleasant after a positive prime, or unpleasant after a negative prime, and 0 otherwise.
--   'data_selfreport_raw.csv': responses to three self-report items ('like', 'positive', and 'prefer'), rated on a 1 to 7 scale.
+- 'data_amp_raw.csv': trial-level data from the AMP. After some practice trials, each participant should complete 72 test trials: 36 trials with positive primes and 36 with negative primes. On each trial, 'correct' is 1 if the participant evaluated the Chinese character as pleasant after a positive prime, or unpleasant after a negative prime, and 0 otherwise.
+- 'data_selfreport_raw.csv': responses to three self-report items ('like', 'positive', and 'prefer'), rated on a 1 to 7 scale.
 
 ```{r}
 dat_amp_raw <- read_csv("../data/raw/data_amp_raw.csv")
@@ -106,10 +108,10 @@ tibble(response = c(1, 5, NA)) %>%
 
 `assert()` applies a *predicate* (a function that returns `TRUE` or `FALSE` for each value) to one or more columns, and reports every value that fails it. {assertr} provides predicates for the most common checks:
 
--   `within_bounds(min, max)`: values are within a range, including its end points by default.
--   `in_set(...)`: values are in a set of allowed values, e.g., `in_set(0, 1)`.
--   `is_uniq`: no value appears more than once, e.g., for participant IDs.
--   `not_na`: no values are missing.
+- `within_bounds(min, max)`: values are within a range, including its end points by default.
+- `in_set(...)`: values are in a set of allowed values, e.g., `in_set(0, 1)`.
+- `is_uniq`: no value appears more than once, e.g., for participant IDs.
+- `not_na`: no values are missing.
 
 The columns are chosen in the same way as in `select()`, so you can list them by name or use helpers such as `starts_with()` and `all_of()`.
 
@@ -157,10 +159,10 @@ Put each check **in the same script as the code it checks, immediately after the
 
 This has several advantages over printing summaries at the end, or putting the checks in a separate validation script:
 
--   The checks run every time the processing runs, so they can't be forgotten or fall out of date.
--   When a check fails, it fails at the step that caused the problem, rather than several steps later, where the cause is harder to find.
--   Anyone reading the code (including future you) can see what each step was supposed to do, so the checks also document your expectations.
--   Because the code stops when a check fails, the processed data file is only written if every check passed.
+- The checks run every time the processing runs, so they can't be forgotten or fall out of date.
+- When a check fails, it fails at the step that caused the problem, rather than several steps later, where the cause is harder to find.
+- Anyone reading the code (including future you) can see what each step was supposed to do, so the checks also document your expectations.
+- Because the code stops when a check fails, the processed data file is only written if every check passed.
 
 Passing checks print nothing, so they don't clutter the rendered .html file. Where a number is worth reporting, e.g., how many participants were excluded and why, report it in the text with in-line code (see the [Reproducible reports](03_reproducible_reports.qmd) chapter).
 
@@ -465,9 +467,9 @@ dat_processed %>%
 
 This is the principle of "don't repeat yourself" (DRY). Some ways to apply it:
 
--   **Use `across()`** to do the same thing to many columns, instead of repeating lines in `mutate()` or `summarize()` (see the [Data transformation II](07_data_transformation_2.qmd) chapter). Similarly, check many columns with one `assert()`.
--   **Define values once, at the top of the script, and use the name everywhere else**, e.g., `n_test_trials_expected <- 72` and `selfreport_items <- c("like", "positive", "prefer")`, as above. A number that appears in the code without a name, e.g., `filter(n == 72)`, is sometimes called a "magic number": the reader has to guess what it means, and if the design changes, you have to find and change every copy of it.
--   **Write your own functions** when you find yourself copying and pasting the same block of code more than twice.
+- **Use `across()`** to do the same thing to many columns, instead of repeating lines in `mutate()` or `summarize()` (see the [Data transformation II](07_data_transformation_2.qmd) chapter). Similarly, check many columns with one `assert()`.
+- **Define values once, at the top of the script, and use the name everywhere else**, e.g., `n_test_trials_expected <- 72` and `selfreport_items <- c("like", "positive", "prefer")`, as above. A number that appears in the code without a name, e.g., `filter(n == 72)`, is sometimes called a "magic number": the reader has to guess what it means, and if the design changes, you have to find and change every copy of it.
+- **Write your own functions** when you find yourself copying and pasting the same block of code more than twice.
 
 ### Writing your own functions
 
@@ -514,7 +516,7 @@ dat <- dat %>% mutate(...)
 
 This is called *self-assignment*. It's tempting because it avoids having to think of new names, but it causes several problems:
 
--   **Running the same code twice gives a different result.** If you run a chunk again while working interactively, its changes are applied a second time. For example, converting reaction times from milliseconds to seconds:
+- **Running the same code twice gives a different result.** If you run a chunk again while working interactively, its changes are applied a second time. For example, converting reaction times from milliseconds to seconds:
 
 ```{r}
 dat_rt <- tibble(id = 1:3, rt = c(512, 845, 630))
@@ -529,8 +531,8 @@ dat_rt
 
 The second run divides the reaction times by 1000 again, and nothing in the name of the data frame or column tells you that this has happened. The same is true of filtering out the fastest 10% of trials, reverse scoring, or adding a constant. Your interactive session now contains different data from the rendered .html file, which runs each chunk exactly once.
 
--   **The name doesn't tell you what's in the data frame.** After five self-assignments, `dat` could be at any of five stages of processing, depending on which chunks you ran.
--   **You can't compare before and after.** Checks such as "this filter should only remove 2 participants" need both versions of the data frame, but the old version no longer exists.
+- **The name doesn't tell you what's in the data frame.** After five self-assignments, `dat` could be at any of five stages of processing, depending on which chunks you ran.
+- **You can't compare before and after.** Checks such as "this filter should only remove 2 participants" need both versions of the data frame, but the old version no longer exists.
 
 Instead, give each data frame a new name that describes its contents, as in this chapter: 'dat_amp_raw', 'dat_amp_test_trials', 'dat_amp_trials', 'dat_amp_scored', 'dat_processed'. Then each chunk gives the same result no matter how many times you run it. The same logic applies to columns: create 'rt_seconds' rather than overwriting 'rt' (see the [Data transformation I](06_data_transformation_1.qmd) chapter).
 
@@ -538,13 +540,13 @@ Instead, give each data frame a new name that describes its contents, as in this
 
 Avoiding self-assignment doesn't mean creating a new data frame for every line of code. There are two opposite ways of making code hard to check:
 
--   **Too many data frames.** Code that saves the result of every step, e.g., 'dat1', 'dat2', 'dat_temp', 'dat_temp2', 'dat_final', 'dat_final2', is hard to follow. It isn't clear which data frames are still used, and it's easy to use the wrong one in a later step, e.g., 'dat_temp' instead of 'dat_temp2', especially if they have similar contents.
--   **Pipes that are too long.** A single pipe that goes from the raw data to the final data in 60 lines is also hard to check. You can't check the intermediate steps, and when something goes wrong, it's hard to tell which line caused it.
+- **Too many data frames.** Code that saves the result of every step, e.g., 'dat1', 'dat2', 'dat_temp', 'dat_temp2', 'dat_final', 'dat_final2', is hard to follow. It isn't clear which data frames are still used, and it's easy to use the wrong one in a later step, e.g., 'dat_temp' instead of 'dat_temp2', especially if they have similar contents.
+- **Pipes that are too long.** A single pipe that goes from the raw data to the final data in 60 lines is also hard to check. You can't check the intermediate steps, and when something goes wrong, it's hard to tell which line caused it.
 
 A good rule of thumb is to **create a new data frame for each meaningful stage of the processing**: a stage that you would want to check, or that you could describe in a sentence. For example, in this chapter:
 
 | Data frame | Contents | Checks |
-|----------------|----------------------------|-----------------------------|
+|------------------|---------------------------|----------------------------|
 | 'dat_amp_raw' | The raw data, as loaded. | Number of participants. |
 | 'dat_amp_trials' | Test trials only, for participants with complete data. | Number of participants, trials per participant and per prime type, values of 'correct' and 'latency'. |
 | 'dat_amp_scored' | One row per participant, with their AMP scores. | Unique IDs, a second calculation of 'amp_effect'. |
@@ -558,15 +560,15 @@ When you work interactively, your R environment accumulates objects, loaded pack
 
 As covered in the [Reproducible reports](03_reproducible_reports.qmd#rendering-and-reproducibility) chapter, clicking 'Render' runs the whole document from top to bottom in a new R session. This makes it a check of reproducibility in its own right, and it works together with the checks in this chapter:
 
--   If the code depends on something that only exists in your interactive session, rendering fails.
--   Each chunk is run exactly once, in order, so self-assignment and out-of-order chunks can't affect the result.
--   If any check fails, rendering stops. So if the .html file was created, every check in it passed.
+- If the code depends on something that only exists in your interactive session, rendering fails.
+- Each chunk is run exactly once, in order, so self-assignment and out-of-order chunks can't affect the result.
+- If any check fails, rendering stops. So if the .html file was created, every check in it passed.
 
 Render often, not only when you've finished, so that problems are found while you still remember what you changed. Before rendering, or whenever your results look odd, you can also clear your session with 'Run' \> 'Restart R and Run All Chunks' in RStudio. This only works reliably if RStudio is set to never save or restore your workspace, as recommended in the [Setup](01_setup.qmd) chapter.
 
 Note that rendering only tells you that the code runs, not that it is correct. That's what the other checks in this chapter are for.
 
-## Putting it together
+## Putting it together {#putting-it-together}
 
 Here is the complete processing of the AMP and self-report data from this chapter, as it might appear in a processing script. Each pipe ends with its checks.
 
@@ -647,7 +649,7 @@ The processed data has `r nrow(dat_processed)` participants, from the `r n_disti
 The main functions covered in this chapter:
 
 | Function | Package | What it does |
-|----------|---------|--------------|
+|----------------------|--------------------|------------------------------|
 | `verify()` | {assertr} | Passes the data frame on unchanged if a logical test is `TRUE`; otherwise stops with an error. Treats `NA` as a failure. |
 | `assert()` | {assertr} | Applies a predicate to each value of the chosen columns, and stops with an error listing the values that fail. |
 | `within_bounds()` | {assertr} | Predicate: values are within a range. Ignores `NA` by default. |
@@ -715,15 +717,15 @@ In your local copy of this chapter's .qmd file, complete the task below. No solu
 
 Process the demographics data from the same study, 'data_demographics_raw.csv' in `../data/raw/`, and join it to `dat_processed`, writing checks as you go. Before writing any code, write down what you expect:
 
--   How many rows should each participant have in the raw data?
--   What values should 'age' and 'gender' take?
--   How many rows should the data have after pivoting it wider, and after joining it to `dat_processed`?
+- How many rows should each participant have in the raw data?
+- What values should 'age' and 'gender' take?
+- How many rows should the data have after pivoting it wider, and after joining it to `dat_processed`?
 
 Then:
 
--   Keep only the 'subject', 'trialcode', and 'response' columns, and pivot the data so that there is one row per participant, with an 'age' column and a 'gender' column.
--   Convert 'age' to numeric.
--   Join the result to `dat_processed`, so that the final data has one row per participant in `dat_processed`.
+- Keep only the 'subject', 'trialcode', and 'response' columns, and pivot the data so that there is one row per participant, with an 'age' column and a 'gender' column.
+- Convert 'age' to numeric.
+- Join the result to `dat_processed`, so that the final data has one row per participant in `dat_processed`.
 
 End each pipe with checks that state your expectations. When a check fails, find out why, decide what to do about it, and write down your decision in a comment. Finally, write a short paragraph with in-line code that reports how many participants were in each data frame and why any were lost.
 
